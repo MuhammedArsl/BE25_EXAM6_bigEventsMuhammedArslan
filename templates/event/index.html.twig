@@ -1,0 +1,246 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Discover Amazing Events - EventHub{% endblock %}
+
+{% block body %}
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-6">
+                    <div class="fade-in">
+                        <h1 class="display-3 fw-bold mb-4">Discover Amazing Events</h1>
+                        <p class="lead mb-4 fs-5">Connect with your community through unforgettable experiences. From intimate workshops to grand celebrations, find events that inspire and excite you.</p>
+                        <div class="d-flex flex-wrap gap-3">
+                            <a href="{{ path('event_new') }}" class="btn btn-custom btn-lg px-4 py-3">
+                                <i class="bi bi-plus-circle me-2"></i>Create Event
+                            </a>
+                            <a href="#events" class="btn btn-outline-light btn-lg px-4 py-3">
+                                <i class="bi bi-search me-2"></i>Browse Events
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-6">
+                    <div class="slide-up">
+                        <div class="hero-stats d-flex justify-content-around text-center mt-5 mt-lg-0">
+                            <div>
+                                <h3 class="fw-bold">{{ events|length }}+</h3>
+                                <p class="mb-0">Active Events</p>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold">10+</h3>
+                                <p class="mb-0">Categories</p>
+                            </div>
+                            <div>
+                                <h3 class="fw-bold">1000+</h3>
+                                <p class="mb-0">Happy Attendees</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filter Section -->
+    <section class="filter-section" id="events">
+        <div class="container">
+            <div class="row">
+                <div class="col-12">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start align-items-md-center mb-4">
+                        <div>
+                            <h2 class="h3 fw-bold mb-2">Upcoming Events</h2>
+                            <p class="text-muted mb-3 mb-md-0">Discover what's happening in your area</p>
+                        </div>
+                        <div class="d-flex align-items-center gap-3">
+                            <span class="fw-semibold text-muted">Filter by:</span>
+                            <div class="dropdown">
+                                <button class="btn btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    <i class="bi bi-funnel me-2"></i>{% if currentType %}{{ currentType|title }}{% else %}All Categories{% endif %}
+                                </button>
+                                <ul class="dropdown-menu">
+                                    <li><a class="dropdown-item{% if not currentType %} active{% endif %}" href="{{ path('event_index') }}"><i class="bi bi-grid me-2"></i>All Events{% if not currentType %} <i class="bi bi-check-lg ms-auto"></i>{% endif %}</a></li>
+                                    <li><hr class="dropdown-divider"></li>
+                                    {% for type in types %}
+                                        <li><a class="dropdown-item{% if currentType == type %} active{% endif %}" href="{{ path('event_index', {type: type}) }}"><i class="bi bi-tag me-2"></i>{{ type|title }}{% if currentType == type %} <i class="bi bi-check-lg ms-auto"></i>{% endif %}</a></li>
+                                    {% endfor %}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Events Grid -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            {% if events|length > 0 %}
+                <div class="row">
+                    <div class="col-12 mb-4">
+                        <h2 class="h4 mb-0">
+                            {% if currentType %}
+                                {{ currentType|title }} Events ({{ events|length }})
+                            {% else %}
+                                All Events ({{ events|length }})
+                            {% endif %}
+                        </h2>
+                    </div>
+                </div>
+                
+                <div class="row g-4" id="events-grid">
+                    {% for event in events %}
+                        <div class="col-xl-4 col-lg-6 col-md-6 event-item fade-in" data-type="{{ event.type }}" style="animation-delay: {{ loop.index0 * 0.1 }}s;">
+                            <div class="card event-card h-100 border-0">
+                                <div class="position-relative overflow-hidden">
+                                    {% if event.imageUrl %}
+                                        <img src="{{ event.imageUrl }}" class="card-img-top event-image" alt="{{ event.name }}">
+                                    {% else %}
+                                        <div class="card-img-top event-image d-flex align-items-center justify-content-center" style="background: var(--primary-gradient);">
+                                            <i class="bi bi-calendar-event display-4 text-white"></i>
+                                        </div>
+                                    {% endif %}
+                                    <div class="position-absolute top-0 start-0 m-3">
+                                        <span class="badge event-type-badge" style="background: rgba(255,255,255,0.9); color: var(--primary-color);">{{ event.type }}</span>
+                                    </div>
+                                    <div class="position-absolute top-0 end-0 m-3">
+                                        <span class="badge bg-white text-dark">
+                                            <i class="bi bi-people me-1"></i>{{ event.capacity }}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="card-body d-flex flex-column p-4">
+                                    <h5 class="card-title fw-bold mb-3">{{ event.name }}</h5>
+                                    <div class="event-meta mb-3">
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="bg-light rounded-circle p-2 me-3">
+                                                <i class="bi bi-calendar3 text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">{{ event.date|date('M d, Y') }}</div>
+                                                <small class="text-muted">{{ event.startTime|date('g:i A') }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center mb-2">
+                                            <div class="bg-light rounded-circle p-2 me-3">
+                                                <i class="bi bi-geo-alt text-primary"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-semibold">{{ event.addressCity }}</div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <p class="card-text text-muted flex-grow-1 mb-4">{{ event.description|length > 120 ? event.description|slice(0, 120) ~ '...' : event.description }}</p>
+                                    <div class="mt-auto">
+                                        <a href="{{ path('event_show', {id: event.id}) }}" class="btn btn-custom w-100 py-3">
+                                            <i class="bi bi-arrow-right me-2"></i>View Event Details
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Load More Section -->
+                {% if events|length >= 6 %}
+                <div class="row mt-5">
+                    <div class="col-12 text-center">
+                        <button class="btn btn-outline-primary btn-lg px-5 py-3" onclick="loadMoreEvents()">
+                            <i class="bi bi-arrow-down-circle me-2"></i>Load More Events
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            {% else %}
+                <div class="row justify-content-center">
+                    <div class="col-lg-6">
+                        <div class="text-center py-5">
+                            <div class="mb-4">
+                                <div class="bg-white rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 120px; height: 120px;">
+                                    <i class="bi bi-calendar-x display-4 text-muted"></i>
+                                </div>
+                            </div>
+                            <h3 class="fw-bold mb-3">No Events Found</h3>
+                            <p class="text-muted mb-4 fs-5">
+                                {% if currentType %}
+                                    No {{ currentType }} events are currently available.
+                                {% else %}
+                                    Be the first to create an amazing event in your community!
+                                {% endif %}
+                            </p>
+                            <a href="{{ path('event_new') }}" class="btn btn-custom btn-lg px-4 py-3">
+                                <i class="bi bi-plus-circle me-2"></i>
+                                Create Your First Event
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            {% endif %}
+        </div>
+    </section>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        // Filter events functionality
+        function filterEvents(type) {
+            const eventItems = document.querySelectorAll('.event-item');
+            const dropdownButton = document.querySelector('.dropdown-toggle');
+            
+            eventItems.forEach(item => {
+                if (type === 'all' || item.dataset.type === type) {
+                    item.style.display = 'block';
+                    item.classList.add('fade-in');
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+            
+            // Update dropdown button text
+            if (type === 'all') {
+                dropdownButton.innerHTML = '<i class="bi bi-funnel me-2"></i>All Categories';
+            } else {
+                dropdownButton.innerHTML = `<i class="bi bi-funnel me-2"></i>${type}`;
+            }
+        }
+        
+        // Load more events functionality (placeholder)
+        function loadMoreEvents() {
+            const button = event.target;
+            button.innerHTML = '<i class="bi bi-arrow-repeat me-2"></i>Loading...';
+            button.disabled = true;
+            
+            // Simulate loading delay
+            setTimeout(() => {
+                button.innerHTML = '<i class="bi bi-check-circle me-2"></i>All Events Loaded';
+                button.classList.remove('btn-outline-primary');
+                button.classList.add('btn-success');
+            }, 1500);
+        }
+        
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+        
+        // Add stagger animation to event cards on load
+        document.addEventListener('DOMContentLoaded', function() {
+            const eventCards = document.querySelectorAll('.event-item');
+            eventCards.forEach((card, index) => {
+                card.style.animationDelay = `${index * 0.1}s`;
+            });
+        });
+    </script>
+{% endblock %}

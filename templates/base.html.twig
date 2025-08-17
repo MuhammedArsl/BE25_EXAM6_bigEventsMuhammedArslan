@@ -1,0 +1,1129 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>{% block title %}Global Events Manager{% endblock %}</title>
+        <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🎉</text></svg>">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        
+        <!-- Bootstrap CSS -->
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+        <!-- Bootstrap Icons -->
+        <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+        <!-- Google Fonts -->
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+        
+        {% block stylesheets %}
+            <style>
+                :root {
+                    --primary-gradient: linear-gradient(135deg, #6366f1 0%, #8b5cf6 50%, #ec4899 100%);
+                    --primary-color: #6366f1;
+                    --secondary-color: #8b5cf6;
+                    --accent-color: #ec4899;
+                    --dark-color: #1e293b;
+                    --light-bg: #f8fafc;
+                    --card-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+                    --card-shadow-hover: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+                    --border-radius: 16px;
+                    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+                }
+                
+                * {
+                    box-sizing: border-box;
+                }
+                
+                body {
+                    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+                    line-height: 1.6;
+                    color: #334155;
+                    background-color: #ffffff;
+                    padding-top: 80px;
+                }
+                
+                h1, h2, h3, h4, h5, h6 {
+                    font-family: 'Playfair Display', serif;
+                    font-weight: 600;
+                    line-height: 1.2;
+                    color: var(--dark-color);
+                }
+                
+                .container-fluid {
+                    max-width: 1400px;
+                }
+                
+                /* Modern Card Styles */
+                .event-card {
+                    border-radius: var(--border-radius);
+                    border: none;
+                    box-shadow: var(--card-shadow);
+                    transition: var(--transition);
+                    overflow: hidden;
+                    background: white;
+                }
+                
+                .event-card:hover {
+                    transform: translateY(-8px) scale(1.02);
+                    box-shadow: var(--card-shadow-hover);
+                }
+                
+                .event-card .card-img-top {
+                    transition: var(--transition);
+                }
+                
+                .event-card:hover .card-img-top {
+                    transform: scale(1.05);
+                }
+                
+                /* Modern Responsive Navigation */
+                .navbar {
+                    backdrop-filter: blur(20px);
+                    background: rgba(255, 255, 255, 0.95) !important;
+                    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+                    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1);
+                    padding: 0.75rem 0;
+                    transition: all 0.3s ease;
+                    z-index: 1050;
+                }
+                
+                .navbar-brand {
+                    font-family: 'Playfair Display', serif;
+                    font-weight: 700;
+                    font-size: 1.5rem;
+                    background: var(--primary-gradient);
+                    -webkit-background-clip: text;
+                    -webkit-text-fill-color: transparent;
+                    background-clip: text;
+                    text-decoration: none;
+                    transition: var(--transition);
+                    display: flex;
+                    align-items: center;
+                }
+                
+                .navbar-brand:hover {
+                    transform: scale(1.05);
+                }
+                
+                .brand-text {
+                    font-size: inherit;
+                }
+                
+                /* Custom Mobile Menu Toggle */
+                .navbar-toggler {
+                    border: none;
+                    padding: 0.5rem;
+                    background: transparent;
+                    border-radius: 8px;
+                    transition: var(--transition);
+                }
+                
+                .navbar-toggler:focus {
+                    box-shadow: 0 0 0 3px rgba(13, 110, 253, 0.25);
+                    outline: none;
+                }
+                
+                .navbar-toggler-icon-custom {
+                    display: flex;
+                    flex-direction: column;
+                    width: 24px;
+                    height: 18px;
+                    justify-content: space-between;
+                }
+                
+                .navbar-toggler-icon-custom .bar {
+                    height: 2px;
+                    width: 100%;
+                    background-color: var(--dark-color);
+                    border-radius: 2px;
+                    transition: all 0.3s ease;
+                }
+                
+                .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon-custom .bar:nth-child(1) {
+                    transform: rotate(45deg) translate(6px, 6px);
+                }
+                
+                .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon-custom .bar:nth-child(2) {
+                    opacity: 0;
+                }
+                
+                .navbar-toggler[aria-expanded="true"] .navbar-toggler-icon-custom .bar:nth-child(3) {
+                    transform: rotate(-45deg) translate(6px, -6px);
+                }
+                
+                /* Navigation Links */
+                .nav-link {
+                    font-weight: 500;
+                    color: var(--dark-color) !important;
+                    transition: var(--transition);
+                    position: relative;
+                    border-radius: 8px;
+                    margin: 0 0.25rem;
+                    display: flex;
+                    align-items: center;
+                }
+                
+                .nav-link:hover,
+                .nav-link:focus {
+                    color: var(--primary-color) !important;
+                    background-color: rgba(13, 110, 253, 0.1);
+                    transform: translateY(-2px);
+                }
+                
+                .nav-link:focus {
+                    outline: 2px solid var(--primary-color);
+                    outline-offset: 2px;
+                }
+                
+                .nav-link[aria-current="page"] {
+                    color: var(--primary-color) !important;
+                    background-color: rgba(13, 110, 253, 0.1);
+                    font-weight: 600;
+                }
+                
+                .nav-link::after {
+                    content: '';
+                    position: absolute;
+                    width: 0;
+                    height: 2px;
+                    bottom: -2px;
+                    left: 50%;
+                    background: var(--primary-gradient);
+                    transition: var(--transition);
+                    transform: translateX(-50%);
+                    border-radius: 2px;
+                }
+                
+                .nav-link:hover::after,
+                .nav-link[aria-current="page"]::after {
+                    width: 80%;
+                }
+                
+                .nav-text {
+                    font-size: 0.95rem;
+                }
+                
+                /* Mobile Navigation Styles */
+                @media (max-width: 991.98px) {
+                    .navbar-collapse {
+                        background: rgba(255, 255, 255, 0.98);
+                        border-radius: 12px;
+                        margin-top: 1rem;
+                        padding: 1.5rem;
+                        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+                        border: 1px solid rgba(0, 0, 0, 0.05);
+                    }
+                    
+                    .navbar-nav {
+                        gap: 0.5rem;
+                    }
+                    
+                    .nav-link {
+                        padding: 1rem 1.5rem;
+                        border-radius: 12px;
+                        margin: 0;
+                        font-size: 1.1rem;
+                        justify-content: flex-start;
+                    }
+                    
+                    .nav-link i {
+                        font-size: 1.2rem;
+                        width: 24px;
+                    }
+                    
+                    .nav-link::after {
+                        display: none;
+                    }
+                    
+                    .nav-link:hover,
+                    .nav-link:focus {
+                        background-color: var(--primary-color);
+                        color: white !important;
+                        transform: translateX(8px);
+                    }
+                    
+                    .nav-link[aria-current="page"] {
+                        background-color: var(--primary-color);
+                        color: white !important;
+                    }
+                }
+                
+                /* Tablet Navigation */
+                @media (min-width: 768px) and (max-width: 991.98px) {
+                    .navbar-brand {
+                        font-size: 1.4rem;
+                    }
+                    
+                    .nav-link {
+                        font-size: 1rem;
+                    }
+                }
+                
+                /* Large Screen Navigation */
+                @media (min-width: 1200px) {
+                    .navbar {
+                        padding: 1rem 0;
+                    }
+                    
+                    .navbar-brand {
+                        font-size: 1.6rem;
+                    }
+                    
+                    .nav-link {
+                        padding: 0.75rem 1.5rem;
+                        font-size: 1rem;
+                    }
+                }
+                
+                /* Accessibility Improvements */
+                @media (prefers-reduced-motion: reduce) {
+                    .navbar,
+                    .navbar-brand,
+                    .nav-link,
+                    .navbar-toggler-icon-custom .bar {
+                        transition: none;
+                    }
+                }
+                
+                /* High Contrast Mode */
+                @media (prefers-contrast: high) {
+                    .navbar {
+                        background: white !important;
+                        border-bottom: 2px solid black;
+                    }
+                    
+                    .nav-link {
+                        color: black !important;
+                    }
+                    
+                    .nav-link:hover,
+                    .nav-link:focus {
+                        background-color: black;
+                        color: white !important;
+                    }
+                }
+                
+                /* Hero Section */
+                .hero-section {
+                    background: var(--primary-gradient);
+                    color: white;
+                    padding: 6rem 0;
+                    position: relative;
+                    overflow: hidden;
+                }
+                
+                .hero-section::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: 0;
+                    right: 0;
+                    bottom: 0;
+                    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="white" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+                    opacity: 0.3;
+                }
+                
+                .hero-section .container {
+                    position: relative;
+                    z-index: 1;
+                }
+                
+                /* Filter Section */
+                .filter-section {
+                    background: var(--light-bg);
+                    border-bottom: 1px solid #e2e8f0;
+                    padding: 2rem 0;
+                }
+                
+                /* Event Images */
+                .event-image {
+                    height: 240px;
+                    object-fit: cover;
+                    border-radius: var(--border-radius) var(--border-radius) 0 0;
+                }
+                
+                /* Modern Buttons */
+                .btn-custom {
+                    background: var(--primary-gradient);
+                    border: none;
+                    color: white;
+                    font-weight: 600;
+                    padding: 0.75rem 1.5rem;
+                    border-radius: 12px;
+                    transition: var(--transition);
+                    position: relative;
+                    overflow: hidden;
+                }
+                
+                .btn-custom::before {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+                    transition: var(--transition);
+                }
+                
+                .btn-custom:hover::before {
+                    left: 100%;
+                }
+                
+                .btn-custom:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 10px 20px rgba(99, 102, 241, 0.3);
+                    color: white;
+                }
+                
+                /* Modern Badges */
+                .event-type-badge {
+                    font-size: 0.75rem;
+                    padding: 0.5rem 1rem;
+                    border-radius: 20px;
+                    font-weight: 600;
+                    text-transform: uppercase;
+                    letter-spacing: 0.5px;
+                }
+                
+                .badge.bg-primary {
+                    background: var(--primary-gradient) !important;
+                }
+                
+                /* Form Enhancements */
+                .form-control, .form-select {
+                    border-radius: 12px;
+                    border: 2px solid #e2e8f0;
+                    padding: 0.75rem 1rem;
+                    transition: var(--transition);
+                    font-weight: 500;
+                }
+                
+                .form-control:focus, .form-select:focus {
+                    border-color: var(--primary-color);
+                    box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+                }
+                
+                .form-label {
+                    font-weight: 600;
+                    color: var(--dark-color);
+                    margin-bottom: 0.5rem;
+                }
+                
+                /* Card Enhancements */
+                .card {
+                    border-radius: var(--border-radius);
+                    border: none;
+                    box-shadow: var(--card-shadow);
+                    transition: var(--transition);
+                }
+                
+                .card:hover {
+                    box-shadow: var(--card-shadow-hover);
+                }
+                
+                .card-header {
+                    background: transparent;
+                    border-bottom: 1px solid #e2e8f0;
+                    padding: 1.5rem;
+                }
+                
+                .card-body {
+                    padding: 1.5rem;
+                }
+                
+                /* Modern Footer */
+                footer {
+                    background: var(--dark-color) !important;
+                    color: #94a3b8;
+                }
+                
+                footer h5 {
+                    color: white;
+                }
+                
+                /* Responsive Design */
+                @media (max-width: 768px) {
+                    .hero-section {
+                        padding: 4rem 0;
+                    }
+                    
+                    .hero-section h1 {
+                        font-size: 2.5rem;
+                    }
+                    
+                    .event-card:hover {
+                        transform: translateY(-4px);
+                    }
+                    
+                    .navbar-brand {
+                        font-size: 1.25rem;
+                    }
+                }
+                
+                /* Animation Classes */
+                .fade-in {
+                    animation: fadeIn 0.6s ease-out;
+                }
+                
+                @keyframes fadeIn {
+                    from {
+                        opacity: 0;
+                        transform: translateY(20px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                
+                .slide-up {
+                    animation: slideUp 0.6s ease-out;
+                }
+                
+                @keyframes slideUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                
+                /* Loading States */
+                .loading {
+                    position: relative;
+                    overflow: hidden;
+                }
+                
+                .loading::after {
+                    content: '';
+                    position: absolute;
+                    top: 0;
+                    left: -100%;
+                    width: 100%;
+                    height: 100%;
+                    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.4), transparent);
+                    animation: loading 1.5s infinite;
+                }
+                
+                @keyframes loading {
+                     0% { left: -100%; }
+                     100% { left: 100%; }
+                 }
+                
+                /* Enhanced Loading Animations */
+                @keyframes loadingSpinner {
+                    0% { transform: rotate(0deg); }
+                    100% { transform: rotate(360deg); }
+                }
+                
+                @keyframes fadeInUp {
+                    from {
+                        opacity: 0;
+                        transform: translateY(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateY(0);
+                    }
+                }
+                
+                @keyframes fadeInScale {
+                    from {
+                        opacity: 0;
+                        transform: scale(0.9);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: scale(1);
+                    }
+                }
+                
+                @keyframes slideInRight {
+                    from {
+                        opacity: 0;
+                        transform: translateX(30px);
+                    }
+                    to {
+                        opacity: 1;
+                        transform: translateX(0);
+                    }
+                }
+                
+                @keyframes pulse {
+                    0%, 100% {
+                        transform: scale(1);
+                    }
+                    50% {
+                        transform: scale(1.05);
+                    }
+                }
+                
+                @keyframes shimmer {
+                    0% {
+                        background-position: -200px 0;
+                    }
+                    100% {
+                        background-position: calc(200px + 100%) 0;
+                    }
+                }
+                
+                @keyframes bounce {
+                    0%, 20%, 53%, 80%, 100% {
+                        transform: translate3d(0, 0, 0);
+                    }
+                    40%, 43% {
+                        transform: translate3d(0, -8px, 0);
+                    }
+                    70% {
+                        transform: translate3d(0, -4px, 0);
+                    }
+                    90% {
+                        transform: translate3d(0, -2px, 0);
+                    }
+                }
+                
+                @keyframes shake {
+                    0%, 100% { transform: translateX(0); }
+                    10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+                    20%, 40%, 60%, 80% { transform: translateX(5px); }
+                }
+                
+                /* Page Load Animations */
+                .animate-on-load {
+                    animation: fadeInUp 0.6s ease-out;
+                }
+                
+                .animate-on-load.delay-1 {
+                    animation-delay: 0.1s;
+                    opacity: 0;
+                    animation-fill-mode: forwards;
+                }
+                
+                .animate-on-load.delay-2 {
+                    animation-delay: 0.2s;
+                    opacity: 0;
+                    animation-fill-mode: forwards;
+                }
+                
+                .animate-on-load.delay-3 {
+                    animation-delay: 0.3s;
+                    opacity: 0;
+                    animation-fill-mode: forwards;
+                }
+                
+                /* Enhanced Micro-interactions */
+                .btn {
+                    position: relative;
+                    overflow: hidden;
+                    transition: all 0.3s ease;
+                }
+                
+                .btn::before {
+                    content: '';
+                    position: absolute;
+                    top: 50%;
+                    left: 50%;
+                    width: 0;
+                    height: 0;
+                    background: rgba(255, 255, 255, 0.2);
+                    border-radius: 50%;
+                    transform: translate(-50%, -50%);
+                    transition: width 0.6s, height 0.6s;
+                }
+                
+                .btn:hover::before {
+                    width: 300px;
+                    height: 300px;
+                }
+                
+                .btn:hover {
+                    transform: translateY(-2px);
+                    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+                }
+                
+                .btn:active {
+                    transform: translateY(0);
+                    transition: transform 0.1s;
+                }
+                
+                /* Form Input Animations */
+                .form-control:focus {
+                    transform: scale(1.02);
+                    box-shadow: 0 0 0 0.2rem rgba(13, 110, 253, 0.25), 0 4px 12px rgba(0, 0, 0, 0.1);
+                }
+                
+                /* Loading States */
+                .loading-shimmer {
+                    background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+                    background-size: 200px 100%;
+                    animation: shimmer 1.5s infinite;
+                }
+                
+                .btn-loading {
+                    position: relative;
+                    color: transparent !important;
+                }
+                
+                .btn-loading::after {
+                    content: '';
+                    position: absolute;
+                    width: 16px;
+                    height: 16px;
+                    top: 50%;
+                    left: 50%;
+                    margin-left: -8px;
+                    margin-top: -8px;
+                    border: 2px solid transparent;
+                    border-top-color: currentColor;
+                    border-radius: 50%;
+                    animation: loadingSpinner 1s linear infinite;
+                }
+                
+                /* Enhanced Card Hover Effects */
+                .card:hover {
+                    box-shadow: 0 14px 28px rgba(0, 0, 0, 0.25), 0 10px 10px rgba(0, 0, 0, 0.22);
+                }
+                
+                /* Alert Animations */
+                .alert {
+                    animation: slideInRight 0.5s ease-out;
+                }
+                
+                /* Badge Animations */
+                .badge {
+                    transition: all 0.2s ease;
+                }
+                
+                .badge:hover {
+                    transform: scale(1.1);
+                    animation: pulse 1s infinite;
+                }
+                
+                /* Icon Animations */
+                .icon-hover {
+                    transition: transform 0.2s ease;
+                }
+                
+                .icon-hover:hover {
+                    transform: rotate(10deg) scale(1.1);
+                }
+                
+                /* Stagger Animation for Lists */
+                .stagger-animation > * {
+                    opacity: 0;
+                    animation: fadeInUp 0.6s ease-out forwards;
+                }
+                
+                .stagger-animation > *:nth-child(1) { animation-delay: 0.1s; }
+                .stagger-animation > *:nth-child(2) { animation-delay: 0.2s; }
+                .stagger-animation > *:nth-child(3) { animation-delay: 0.3s; }
+                .stagger-animation > *:nth-child(4) { animation-delay: 0.4s; }
+                .stagger-animation > *:nth-child(5) { animation-delay: 0.5s; }
+                .stagger-animation > *:nth-child(6) { animation-delay: 0.6s; }
+                
+                /* Scroll Reveal Animation */
+                .scroll-reveal {
+                    opacity: 0;
+                    transform: translateY(50px);
+                    transition: all 0.6s ease;
+                }
+                
+                .scroll-reveal.revealed {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+                
+                /* Focus Animations */
+                .focus-ring {
+                    transition: box-shadow 0.15s ease-in-out;
+                }
+                
+                .focus-ring:focus {
+                    box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+                    animation: pulse 0.5s ease-in-out;
+                }
+                
+                /* Success/Error State Animations */
+                .success-bounce {
+                    animation: bounce 0.6s ease-in-out;
+                }
+                
+                .error-shake {
+                    animation: shake 0.5s ease-in-out;
+                }
+            </style>
+        {% endblock %}
+    </head>
+    <body>
+        <!-- Navigation -->
+        {% block navbar %}
+        <nav class="navbar navbar-expand-lg fixed-top" role="navigation" aria-label="Main navigation">
+            <div class="container">
+                <a class="navbar-brand" href="{{ path('event_index') }}" aria-label="EventHub - Go to homepage">
+                    <i class="bi bi-calendar-event me-2" aria-hidden="true"></i>
+                    <span class="brand-text">EventHub</span>
+                </a>
+                
+                <!-- Mobile menu button with enhanced accessibility -->
+                <button class="navbar-toggler border-0 p-2" 
+                        type="button" 
+                        data-bs-toggle="collapse" 
+                        data-bs-target="#navbarNav" 
+                        aria-controls="navbarNav" 
+                        aria-expanded="false" 
+                        aria-label="Toggle navigation menu"
+                        id="navToggler">
+                    <span class="navbar-toggler-icon-custom">
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                        <span class="bar"></span>
+                    </span>
+                    <span class="visually-hidden">Menu</span>
+                </button>
+                
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav ms-auto" role="menubar">
+                        <li class="nav-item" role="none">
+                            <a class="nav-link px-3" 
+                               href="{{ path('event_index') }}"
+                               role="menuitem"
+                               aria-current="{{ app.request.get('_route') == 'event_index' ? 'page' : 'false' }}"
+                               tabindex="0">
+                                <i class="bi bi-grid me-2" aria-hidden="true"></i>
+                                <span class="nav-text">All Events</span>
+                            </a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a class="nav-link px-3" 
+                               href="{{ path('event_new') }}"
+                               role="menuitem"
+                               aria-current="{{ app.request.get('_route') == 'event_new' ? 'page' : 'false' }}"
+                               tabindex="0">
+                                <i class="bi bi-plus-circle me-2" aria-hidden="true"></i>
+                                <span class="nav-text">Add Event</span>
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        {% endblock %}
+
+        <!-- Flash Messages -->
+        {% for type, messages in app.flashes %}
+            {% for message in messages %}
+                <div class="alert alert-{{ type == 'error' ? 'danger' : type }} alert-dismissible fade show auto-dismiss-alert" role="alert">
+                    {{ message }}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                </div>
+            {% endfor %}
+        {% endfor %}
+
+        <!-- Main Content -->
+        <main>
+            {% block body %}{% endblock %}
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-dark text-light py-5 mt-5">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h5 class="mb-3">
+                            <i class="bi bi-calendar-event me-2"></i>EventHub
+                        </h5>
+                        <p class="mb-0">Discover and create amazing events in your city. Connect with your community through memorable experiences.</p>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Quick Links</h6>
+                                <ul class="list-unstyled">
+                                    <li><a href="{{ path('event_index') }}" class="text-decoration-none text-light-emphasis">All Events</a></li>
+                                    <li><a href="{{ path('event_new') }}" class="text-decoration-none text-light-emphasis">Add Event</a></li>
+                                </ul>
+                            </div>
+                            <div class="col-md-6">
+                                <h6 class="mb-3">Connect</h6>
+                                <div class="d-flex gap-3">
+                                    <a href="#" class="text-light-emphasis"><i class="bi bi-facebook fs-5"></i></a>
+                                    <a href="#" class="text-light-emphasis"><i class="bi bi-twitter fs-5"></i></a>
+                                    <a href="#" class="text-light-emphasis"><i class="bi bi-instagram fs-5"></i></a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <hr class="my-4">
+                <div class="text-center">
+                    <p class="mb-0">&copy; 2024 EventHub. All rights reserved. Made with <i class="bi bi-heart-fill text-danger"></i> for the community.</p>
+                </div>
+            </div>
+        </footer>
+
+        <!-- Bootstrap JS -->
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        {% block javascripts %}{% endblock %}
+        
+        <!-- Enhanced Navigation JavaScript -->
+        <script>
+            document.addEventListener('DOMContentLoaded', function() {
+                const navToggler = document.getElementById('navToggler');
+                const navbarCollapse = document.getElementById('navbarNav');
+                const navLinks = document.querySelectorAll('.nav-link');
+                
+                // Enhanced mobile menu toggle with proper Bootstrap integration
+                if (navToggler && navbarCollapse) {
+                    // Listen for Bootstrap's collapse events
+                    navbarCollapse.addEventListener('show.bs.collapse', function() {
+                        navToggler.setAttribute('aria-expanded', 'true');
+                        // Focus management for mobile menu
+                        setTimeout(() => {
+                            const firstNavLink = this.querySelector('.nav-link');
+                            if (firstNavLink) {
+                                firstNavLink.focus();
+                            }
+                        }, 300);
+                    });
+                    
+                    navbarCollapse.addEventListener('hide.bs.collapse', function() {
+                        navToggler.setAttribute('aria-expanded', 'false');
+                    });
+                    
+                    // Keyboard navigation for mobile toggle
+                    navToggler.addEventListener('keydown', function(e) {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                            e.preventDefault();
+                            this.click();
+                        }
+                    });
+                }
+                
+                // Enhanced keyboard navigation for menu items
+                navLinks.forEach((link, index) => {
+                    link.addEventListener('keydown', function(e) {
+                        if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                            e.preventDefault();
+                            const nextLink = navLinks[index + 1] || navLinks[0];
+                            nextLink.focus();
+                        } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                            e.preventDefault();
+                            const prevLink = navLinks[index - 1] || navLinks[navLinks.length - 1];
+                            prevLink.focus();
+                        } else if (e.key === 'Escape') {
+                            if (window.innerWidth < 992 && navbarCollapse.classList.contains('show')) {
+                                const bsCollapse = new bootstrap.Collapse(navbarCollapse, {toggle: false});
+                                bsCollapse.hide();
+                                navToggler.focus();
+                            }
+                        }
+                    });
+                });
+                
+                    // Close mobile menu when clicking outside
+                    document.addEventListener('click', function(e) {
+                        if (window.innerWidth < 992 && 
+                            !navbarCollapse.contains(e.target) && 
+                            !navToggler.contains(e.target) && 
+                            navbarCollapse.classList.contains('show')) {
+                            // Use Bootstrap's collapse method to properly close
+                            const bsCollapse = new bootstrap.Collapse(navbarCollapse, {toggle: false});
+                            bsCollapse.hide();
+                        }
+                    });
+                    
+                    // Close mobile menu on window resize
+                    window.addEventListener('resize', function() {
+                        if (window.innerWidth >= 992 && navbarCollapse.classList.contains('show')) {
+                            const bsCollapse = new bootstrap.Collapse(navbarCollapse, {toggle: false});
+                            bsCollapse.hide();
+                        }
+                    });
+                }
+                
+                // Smooth scroll for anchor links (if any are added in the future)
+                document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+                    anchor.addEventListener('click', function(e) {
+                        const target = document.querySelector(this.getAttribute('href'));
+                        if (target) {
+                            e.preventDefault();
+                            target.scrollIntoView({
+                                behavior: 'smooth',
+                                block: 'start'
+                            });
+                        }
+                    });
+                });
+                
+                // Add loading animation for navigation links
+                navLinks.forEach(link => {
+                    link.addEventListener('click', function(e) {
+                        // Don't add loading for external links or anchors
+                        if (this.hostname !== window.location.hostname || this.getAttribute('href').startsWith('#')) {
+                            return;
+                        }
+                        
+                        const icon = this.querySelector('i');
+                        const originalClass = icon.className;
+                        
+                        // Add loading spinner
+                        icon.className = 'bi bi-hourglass-split me-2';
+                        
+                        // Restore original icon after a short delay (in case navigation is fast)
+                        setTimeout(() => {
+                            icon.className = originalClass;
+                        }, 1000);
+                    });
+                 });
+                 
+                 // Scroll Reveal Animation
+                 const observerOptions = {
+                     threshold: 0.1,
+                     rootMargin: '0px 0px -50px 0px'
+                 };
+                 
+                 const observer = new IntersectionObserver((entries) => {
+                     entries.forEach(entry => {
+                         if (entry.isIntersecting) {
+                             entry.target.classList.add('revealed');
+                         }
+                     });
+                 }, observerOptions);
+                 
+                 // Observe all scroll-reveal elements
+                 document.querySelectorAll('.scroll-reveal').forEach(el => {
+                     observer.observe(el);
+                 });
+                 
+                 // Add page load animations
+                 document.querySelectorAll('.animate-on-load').forEach((el, index) => {
+                     el.style.animationDelay = `${index * 0.1}s`;
+                 });
+                 
+                 // Enhanced form interactions
+                 document.querySelectorAll('.form-control').forEach(input => {
+                     input.addEventListener('focus', function() {
+                         this.parentElement.classList.add('focused');
+                     });
+                     
+                     input.addEventListener('blur', function() {
+                         this.parentElement.classList.remove('focused');
+                         if (this.value) {
+                             this.parentElement.classList.add('has-value');
+                         } else {
+                             this.parentElement.classList.remove('has-value');
+                         }
+                     });
+                 });
+                 
+                 // Add success/error animations to form submissions
+                 document.querySelectorAll('form').forEach(form => {
+                     form.addEventListener('submit', function(e) {
+                         const submitBtn = this.querySelector('button[type="submit"]');
+                         if (submitBtn) {
+                             submitBtn.classList.add('btn-loading');
+                         }
+                     });
+                 });
+                 
+                 // Add hover effects to icons
+                 document.querySelectorAll('i[class*="bi-"]').forEach(icon => {
+                     icon.classList.add('icon-hover');
+                 });
+                 
+                 // Add stagger animation to card grids
+                 const cardContainers = document.querySelectorAll('.row');
+                 cardContainers.forEach(container => {
+                     if (container.querySelectorAll('.card').length > 1) {
+                         container.classList.add('stagger-animation');
+                     }
+                 });
+                 
+                 // Add bounce animation to success alerts
+                 document.querySelectorAll('.alert-success').forEach(alert => {
+                     alert.classList.add('success-bounce');
+                 });
+                 
+                 // Add shake animation to error alerts
+                 document.querySelectorAll('.alert-danger').forEach(alert => {
+                     alert.classList.add('error-shake');
+                 });
+                 
+                 // Enhanced button interactions
+                 document.querySelectorAll('.btn').forEach(btn => {
+                     btn.addEventListener('mouseenter', function() {
+                         this.style.transform = 'translateY(-2px)';
+                     });
+                     
+                     btn.addEventListener('mouseleave', function() {
+                         this.style.transform = 'translateY(0)';
+                     });
+                 });
+                 
+                 // Add loading shimmer to images while they load
+             document.querySelectorAll('img').forEach(img => {
+                 if (!img.complete) {
+                     img.classList.add('loading-shimmer');
+                     img.addEventListener('load', function() {
+                         this.classList.remove('loading-shimmer');
+                         this.classList.add('animate-on-load');
+                     });
+                 }
+             });
+             
+             // Mobile menu functionality is now handled by Bootstrap integration above
+             
+             // Auto-dismiss alerts after 4 seconds
+             document.querySelectorAll('.auto-dismiss-alert').forEach(alert => {
+                 setTimeout(() => {
+                     if (alert && alert.parentNode) {
+                         const bsAlert = new bootstrap.Alert(alert);
+                         bsAlert.close();
+                     }
+                 }, 4000); // 4 seconds
+             });
+             
+             }); // Close DOMContentLoaded function
+             
+             // Date input validation - prevent past dates
+             document.querySelectorAll('input[type="date"]').forEach(dateInput => {
+                 const today = new Date().toISOString().split('T')[0];
+                 dateInput.setAttribute('min', today);
+                 
+                 dateInput.addEventListener('change', function() {
+                     if (this.value < today) {
+                         this.value = today;
+                         alert('Please select a future date.');
+                     }
+                 });
+             });
+             
+             // ZIP code input validation - only numbers
+             document.querySelectorAll('input[name*="zip"], input[id*="zip"], input[placeholder*="ZIP"], input[placeholder*="zip"], .zip-input, input[name="addressZip"]').forEach(zipInput => {
+                 // Remove any non-numeric characters on input
+                 zipInput.addEventListener('input', function() {
+                     this.value = this.value.replace(/[^0-9]/g, '');
+                 });
+                 
+                 // Prevent non-numeric key presses
+                 zipInput.addEventListener('keypress', function(e) {
+                     if (!/[0-9]/.test(e.key) && !['Backspace', 'Delete', 'Tab', 'Enter', 'ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) {
+                         e.preventDefault();
+                     }
+                 });
+                 
+                 // Handle paste events
+                 zipInput.addEventListener('paste', function(e) {
+                     e.preventDefault();
+                     const paste = (e.clipboardData || window.clipboardData).getData('text');
+                     const numericOnly = paste.replace(/[^0-9]/g, '');
+                     this.value = numericOnly;
+                 });
+              });
+         </script>
+    </body>
+</html>

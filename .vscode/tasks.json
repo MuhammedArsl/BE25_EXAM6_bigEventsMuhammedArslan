@@ -1,0 +1,23 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Run PHP dev server",
+      "type": "shell",
+      "command": "php",
+      "args": ["-S", "127.0.0.1:8000", "-t", "public"],
+      "isBackground": true
+    },
+    {
+      "label": "Open app",
+      "type": "shell",
+      "command": "open",
+      "args": ["http://127.0.0.1:8000"]
+    },
+    {
+      "label": "Serve & Open",
+      "dependsOn": ["Run PHP dev server", "Open app"],
+      "dependsOrder": "sequence"
+    }
+  ]
+}

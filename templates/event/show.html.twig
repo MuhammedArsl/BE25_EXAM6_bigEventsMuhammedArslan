@@ -1,0 +1,608 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}{{ event.name }} - EventHub{% endblock %}
+
+{% block body %}
+    <!-- Enhanced Hero Section with Parallax Effect -->
+    <section class="position-relative overflow-hidden hero-parallax">
+        {% if event.imageUrl %}
+            <div class="hero-image animate-on-load" style="height: 70vh; background: linear-gradient(rgba(0,0,0,0.3), rgba(0,0,0,0.7)), url('{{ event.imageUrl }}'); background-size: cover; background-position: center; background-attachment: fixed;">
+        {% else %}
+            <div class="hero-image animate-on-load" style="height: 70vh; background: var(--primary-gradient);">
+        {% endif %}
+            <!-- Floating particles animation -->
+            <div class="particles-container">
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+                <div class="particle"></div>
+            </div>
+            <div class="container h-100 d-flex align-items-end">
+                <div class="row w-100">
+                    <div class="col-12">
+                        <div class="text-white pb-5">
+                            <!-- Breadcrumb -->
+                            <nav aria-label="breadcrumb" class="mb-4">
+                                <ol class="breadcrumb mb-0">
+                                    <li class="breadcrumb-item"><a href="{{ path('event_index') }}" class="text-white-50 text-decoration-none">Events</a></li>
+                                    <li class="breadcrumb-item text-white" aria-current="page">{{ event.name }}</li>
+                                </ol>
+                            </nav>
+                            
+                            <div class="d-flex flex-wrap align-items-center gap-3 mb-4 animate-on-load" style="animation-delay: 0.2s;">
+                                <span class="badge event-type-badge bg-white text-dark px-3 py-2 fs-6 badge-hover">{{ event.type }}</span>
+                                <span class="badge bg-success px-3 py-2 fs-6 badge-hover">
+                                    <i class="bi bi-people me-1"></i>{{ event.capacity }} spots
+                                </span>
+                            </div>
+                            
+                            <h1 class="display-4 fw-bold mb-4 animate-on-load" style="animation-delay: 0.4s;">{{ event.name }}</h1>
+                            
+                            <div class="row">
+                                <div class="col-lg-8">
+                                    <div class="d-flex flex-wrap gap-4 mb-4 animate-on-load" style="animation-delay: 0.6s;">
+                                        <div class="d-flex align-items-center event-detail-item">
+                                            <div class="d-flex align-items-center bg-white bg-opacity-20 rounded-circle p-3 me-3 icon-pulse" style="width: 50px; height: 50px;">
+                                                <i class="bi bi-calendar3 text-primary fs-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold fs-5">{{ event.date|date('l, F j') }}</div>
+                                                <small class="opacity-75">{{ event.date|date('Y') }}</small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center event-detail-item">
+                                            <div class="d-flex align-items-center bg-white bg-opacity-20 rounded-circle p-3 me-3 icon-pulse" style="width: 50px; height: 50px;">
+                                                <i class="bi bi-clock text-primary fs-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold fs-5">{{ event.startTime|date('g:i A') }}</div>
+                                                <small class="opacity-75">Start time</small>
+                                            </div>
+                                        </div>
+                                        <div class="d-flex align-items-center event-detail-item">
+                                            <div class="d-flex align-items-center bg-white bg-opacity-20 rounded-circle p-3 me-3 icon-pulse" style="width: 50px; height: 50px;">
+                                                <i class="bi bi-geo-alt text-primary fs-5"></i>
+                                            </div>
+                                            <div>
+                                                <div class="fw-bold fs-5">{{ event.addressCity }}</div>
+                                                <small class="opacity-75">Location</small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Enhanced Action Buttons -->
+                                    <div class="d-flex flex-wrap gap-3 animate-on-load" style="animation-delay: 0.8s;">
+                                        <a href="{{ path('event_edit', {id: event.id}) }}" class="btn btn-light btn-lg px-4 btn-hover-lift">
+                                            <i class="bi bi-pencil me-2"></i>Edit Event
+                                        </a>
+                                        <button type="button" class="btn btn-outline-light btn-lg px-4 btn-hover-lift" data-bs-toggle="modal" data-bs-target="#deleteModal">
+                                            <i class="bi bi-trash me-2"></i>Delete Event
+                                        </button>
+                                        {% if event.url %}
+                                            <a href="{{ event.url }}" target="_blank" class="btn btn-success btn-lg px-4 btn-hover-lift">
+                                                <i class="bi bi-link-45deg me-2"></i>Visit Website
+                                                <i class="bi bi-box-arrow-up-right ms-1 fs-6"></i>
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+        <div class="row">
+            <div class="col-lg-8">
+
+                <!-- Enhanced Event Description -->
+                <div class="card border-0 shadow-sm mb-4 scroll-reveal card-hover-effect">
+                    <div class="card-body p-4">
+                        <h2 class="h4 fw-bold mb-4 text-gradient">
+                            <i class="bi bi-info-circle me-2 text-primary icon-bounce"></i>About This Event
+                        </h2>
+                        <div class="event-description">
+                            <p class="fs-5 text-muted lh-lg fade-in-text">{{ event.description|nl2br }}</p>
+                        </div>
+                        <!-- Reading time indicator -->
+                        <div class="mt-3 pt-3 border-top">
+                            <small class="text-muted d-flex align-items-center">
+                                <i class="bi bi-clock me-1"></i>
+                                <span id="reading-time">2 min read</span>
+                            </small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-4">
+
+                <!-- Enhanced Event Details Sidebar -->
+                <div class="card border-0 shadow-sm mb-4 scroll-reveal card-hover-effect" style="animation-delay: 0.2s;">
+                    <div class="card-header bg-gradient text-white position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-primary opacity-90"></div>
+                        <h5 class="mb-0 position-relative">
+                            <i class="bi bi-calendar-check me-2 icon-bounce"></i>Event Details
+                        </h5>
+                    </div>
+                    <div class="card-body p-0">
+                        <div class="list-group list-group-flush">
+                            <div class="list-group-item d-flex align-items-center py-3 list-item-hover">
+                                <div class="d-flex align-items-center bg-primary bg-opacity-10 rounded-circle p-3 me-3 icon-pulse" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-calendar3 text-primary fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold fs-6">{{ event.date|date('l, F j, Y') }}</div>
+                                    <small class="text-muted">Event Date</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center py-3 list-item-hover">
+                                <div class="d-flex align-items-center bg-primary bg-opacity-10 rounded-circle p-3 me-3 icon-pulse" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-clock text-primary fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold fs-6">{{ event.startTime|date('g:i A') }}</div>
+                                    <small class="text-muted">Start Time</small>
+                                </div>
+                            </div>
+                            <div class="list-group-item d-flex align-items-center py-3 list-item-hover">
+                                <div class="d-flex align-items-center bg-primary bg-opacity-10 rounded-circle p-3 me-3 icon-pulse" style="width: 50px; height: 50px;">
+                                    <i class="bi bi-people text-primary fs-5"></i>
+                                </div>
+                                <div>
+                                    <div class="fw-bold fs-6">{{ event.capacity }} people</div>
+                                    <small class="text-muted">Maximum Capacity</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Location Information -->
+                <div class="card border-0 shadow-sm mb-4 scroll-reveal card-hover-effect" style="animation-delay: 0.4s;">
+                    <div class="card-header bg-gradient text-white position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-success opacity-90"></div>
+                        <h5 class="mb-0 position-relative">
+                            <i class="bi bi-geo-alt me-2 icon-bounce"></i>Location
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <address class="mb-0">
+                            <div class="fw-bold mb-2 fs-6 d-flex align-items-center">
+                                <i class="bi bi-building me-2 text-success"></i>
+                                {{ event.addressStreet }}
+                            </div>
+                            <div class="text-muted d-flex align-items-center">
+                                <i class="bi bi-pin-map me-2 text-success"></i>
+                                {{ event.addressZip }} {{ event.addressCity }}
+                            </div>
+                        </address>
+                        <!-- Map link -->
+                        <div class="mt-3 pt-3 border-top">
+                            <a href="https://maps.google.com/?q={{ event.addressStreet }}, {{ event.addressZip }} {{ event.addressCity }}" target="_blank" class="btn btn-outline-success btn-sm">
+                                <i class="bi bi-map me-1"></i>View on Map
+                                <i class="bi bi-box-arrow-up-right ms-1"></i>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Enhanced Contact Information -->
+                <div class="card border-0 shadow-sm mb-4 scroll-reveal card-hover-effect" style="animation-delay: 0.6s;">
+                    <div class="card-header bg-gradient text-white position-relative overflow-hidden">
+                        <div class="position-absolute top-0 start-0 w-100 h-100 bg-info opacity-90"></div>
+                        <h5 class="mb-0 position-relative">
+                            <i class="bi bi-person-lines-fill me-2 icon-bounce"></i>Contact
+                        </h5>
+                    </div>
+                    <div class="card-body p-4">
+                        <div class="d-flex align-items-center mb-3 contact-item">
+                            <div class="d-flex align-items-center justify-content-center bg-info bg-opacity-10 rounded-circle p-2 me-3" style="width: 40px; height: 40px;">
+                                <i class="bi bi-envelope text-info"></i>
+                            </div>
+                            <div>
+                                <a href="mailto:{{ event.contactEmail }}" class="text-decoration-none fw-medium">{{ event.contactEmail }}</a>
+                                <div><small class="text-muted">Email Address</small></div>
+                            </div>
+                        </div>
+                        {% if event.contactPhone %}
+                            <div class="d-flex align-items-center contact-item">
+                                <div class="bg-info bg-opacity-10 rounded-circle p-2 me-3">
+                                    <i class="bi bi-telephone text-info"></i>
+                                </div>
+                                <div>
+                                    <a href="tel:{{ event.contactPhone }}" class="text-decoration-none fw-medium">{{ event.contactPhone }}</a>
+                                    <div><small class="text-muted">Phone Number</small></div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal fade" id="deleteModal" tabindex="-1" aria-labelledby="deleteModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow">
+                <div class="modal-header border-0 bg-danger text-white">
+                    <h5 class="modal-title fw-bold" id="deleteModalLabel">
+                        <i class="bi bi-exclamation-triangle me-2"></i>Confirm Delete
+                    </h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-4">
+                    <div class="text-center mb-4">
+                        <div class="bg-danger bg-opacity-10 rounded-circle d-inline-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                            <i class="bi bi-trash text-danger" style="font-size: 2rem;"></i>
+                        </div>
+                    </div>
+                    <h6 class="text-center mb-3">Delete Event</h6>
+                    <p class="text-center mb-3">Are you sure you want to delete the event "<strong>{{ event.name }}</strong>"?</p>
+                    <div class="alert alert-warning d-flex align-items-center" role="alert">
+                        <i class="bi bi-exclamation-triangle me-2"></i>
+                        <small>This action cannot be undone and will permanently remove all event data.</small>
+                    </div>
+                </div>
+                <div class="modal-footer border-0 justify-content-center gap-3">
+                    <button type="button" class="btn btn-light px-4" data-bs-dismiss="modal">
+                        <i class="bi bi-x-circle me-2"></i>Cancel
+                    </button>
+                    <form method="post" action="{{ path('event_delete', {id: event.id}) }}" style="display: inline;">
+                        <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ event.id) }}">
+                        <button type="submit" class="btn btn-danger px-4">
+                            <i class="bi bi-trash me-2"></i>Delete Event
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <style>
+        /* Enhanced Hero Section */
+        .hero-parallax {
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .hero-image {
+            position: relative;
+            transition: transform 0.3s ease;
+        }
+        
+        .hero-image::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, rgba(74, 144, 226, 0.1) 0%, rgba(80, 200, 120, 0.1) 100%);
+            z-index: 1;
+        }
+        
+        .hero-image > .container {
+            position: relative;
+            z-index: 3;
+        }
+        
+        /* Floating Particles */
+        .particles-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 2;
+            pointer-events: none;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .particle:nth-child(1) { top: 20%; left: 20%; animation-delay: 0s; }
+        .particle:nth-child(2) { top: 60%; left: 80%; animation-delay: 2s; }
+        .particle:nth-child(3) { top: 80%; left: 40%; animation-delay: 4s; }
+        .particle:nth-child(4) { top: 40%; left: 70%; animation-delay: 1s; }
+        .particle:nth-child(5) { top: 30%; left: 10%; animation-delay: 3s; }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px) rotate(0deg); opacity: 0.6; }
+            50% { transform: translateY(-20px) rotate(180deg); opacity: 1; }
+        }
+        
+        /* Enhanced Animations */
+        .event-detail-item {
+            transition: all 0.3s ease;
+        }
+        
+        .event-detail-item:hover {
+            transform: translateY(-2px);
+        }
+        
+        .icon-pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        .icon-bounce {
+            animation: bounce 2s infinite;
+        }
+        
+        .badge-hover {
+            transition: all 0.3s ease;
+            cursor: default;
+        }
+        
+        .badge-hover:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        
+        .btn-hover-lift {
+            transition: all 0.3s ease;
+        }
+        
+        .btn-hover-lift:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+        }
+        
+        /* Card Enhancements */
+        .card-hover-effect {
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+        
+        .card-hover-effect:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            border-color: var(--primary-color);
+        }
+        
+        .list-item-hover {
+            transition: all 0.3s ease;
+            border-left: none;
+            border-right: none;
+        }
+        
+        .list-item-hover:hover {
+            background-color: var(--light-bg);
+            transform: translateX(5px);
+        }
+        
+        .list-group-item:first-child {
+            border-top: none;
+        }
+        
+        .list-group-item:last-child {
+            border-bottom: none;
+        }
+        
+        /* Contact Items */
+        .contact-item {
+            transition: all 0.3s ease;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+        }
+        
+        .contact-item:hover {
+            background-color: var(--light-bg);
+            transform: translateX(5px);
+        }
+        
+        /* Text Enhancements */
+        .text-gradient {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        
+        .fade-in-text {
+            animation: fadeInText 1s ease-in;
+        }
+        
+        @keyframes fadeInText {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Event Description */
+        .event-description p {
+            line-height: 1.8;
+            text-align: justify;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .hero-image {
+                height: 60vh !important;
+                background-attachment: scroll !important;
+            }
+            
+            .display-4 {
+                font-size: 2rem;
+            }
+            
+            .d-flex.gap-4 {
+                flex-direction: column;
+                gap: 1rem !important;
+            }
+            
+            .particles-container {
+                display: none;
+            }
+            
+            .card-hover-effect:hover {
+                transform: none;
+            }
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            .particle,
+            .icon-pulse,
+            .icon-bounce,
+            .fade-in-text {
+                animation: none;
+            }
+            
+            .card-hover-effect:hover,
+            .btn-hover-lift:hover,
+            .event-detail-item:hover {
+                transform: none;
+            }
+        }
+    </style>
+    
+    <script>
+        // Delete confirmation
+        function confirmDelete() {
+            return confirm('Are you sure you want to delete this event? This action cannot be undone.');
+        }
+        
+        // Enhanced Show Page Interactions
+        document.addEventListener('DOMContentLoaded', function() {
+            // Parallax effect for hero section
+            const heroImage = document.querySelector('.hero-image');
+            if (heroImage) {
+                window.addEventListener('scroll', function() {
+                    const scrolled = window.pageYOffset;
+                    const rate = scrolled * -0.5;
+                    heroImage.style.transform = `translateY(${rate}px)`;
+                });
+            }
+            
+            // Create floating particles
+            const particlesContainer = document.querySelector('.particles-container');
+            if (particlesContainer) {
+                for (let i = 0; i < 5; i++) {
+                    const particle = document.createElement('div');
+                    particle.className = 'particle';
+                    particlesContainer.appendChild(particle);
+                }
+            }
+            
+            // Scroll reveal animations
+            const observerOptions = {
+                threshold: 0.1,
+                rootMargin: '0px 0px -50px 0px'
+            };
+            
+            const observer = new IntersectionObserver(function(entries) {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.style.opacity = '1';
+                        entry.target.style.transform = 'translateY(0)';
+                    }
+                });
+            }, observerOptions);
+            
+            // Apply scroll reveal to elements
+            document.querySelectorAll('.scroll-reveal').forEach(el => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(30px)';
+                el.style.transition = 'all 0.6s ease';
+                observer.observe(el);
+            });
+            
+            // Animate elements on load with delays
+            document.querySelectorAll('.animate-on-load').forEach((el, index) => {
+                el.style.opacity = '0';
+                el.style.transform = 'translateY(20px)';
+                
+                setTimeout(() => {
+                    el.style.transition = 'all 0.6s ease';
+                    el.style.opacity = '1';
+                    el.style.transform = 'translateY(0)';
+                }, 200 * (index + 1));
+            });
+            
+            // Enhanced button interactions
+            document.querySelectorAll('.btn-hover-lift').forEach(btn => {
+                btn.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px)';
+                });
+                
+                btn.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // Reading time calculation
+            const description = document.querySelector('.event-description p');
+            const readingTimeEl = document.querySelector('#reading-time');
+            
+            if (description && readingTimeEl) {
+                const text = description.textContent;
+                const wordsPerMinute = 200;
+                const wordCount = text.split(' ').length;
+                const readingTime = Math.ceil(wordCount / wordsPerMinute);
+                readingTimeEl.textContent = `${readingTime} min read`;
+            }
+            
+            // Enhanced card hover effects
+            document.querySelectorAll('.card-hover-effect').forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-5px)';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+            
+            // List item hover effects
+            document.querySelectorAll('.list-item-hover').forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+            
+            // Contact item hover effects
+            document.querySelectorAll('.contact-item').forEach(item => {
+                item.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateX(5px)';
+                });
+                
+                item.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateX(0)';
+                });
+            });
+            
+            // Badge hover effects
+            document.querySelectorAll('.badge-hover').forEach(badge => {
+                badge.addEventListener('mouseenter', function() {
+                    this.style.transform = 'scale(1.05)';
+                });
+                
+                badge.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+        });
+        
+        // Disable parallax on mobile for performance
+        if (window.innerWidth <= 768) {
+            window.addEventListener('scroll', function() {
+                // Disable parallax on mobile
+            });
+        }
+    </script>
+{% endblock %}

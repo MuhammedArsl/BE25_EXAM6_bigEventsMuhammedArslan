@@ -1,0 +1,930 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Add New Event - EventHub{% endblock %}
+
+{% block navbar %}{% endblock %}
+
+{% block body %}
+    <!-- Hero Section -->
+    <section class="bg-gradient-primary text-white py-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-lg-8">
+                    <!-- Breadcrumb -->
+                    <nav aria-label="breadcrumb" class="mb-4">
+                        <ol class="breadcrumb mb-0">
+                            <li class="breadcrumb-item"><a href="{{ path('event_index') }}" class="text-white-50 text-decoration-none">Events</a></li>
+                            <li class="breadcrumb-item text-white" aria-current="page">Add New Event</li>
+                        </ol>
+                    </nav>
+                    
+                    <h1 class="display-5 fw-bold mb-3">
+                        <i class="bi bi-plus-circle me-3 icon-hover"></i>Create New Event
+                    </h1>
+                    <p class="lead mb-4">Fill in the details below to create an amazing event experience</p>
+                    
+                    <!-- Back to Home Button -->
+                    <a href="{{ path('event_index') }}" class="btn btn-outline-light btn-lg px-4 py-2">
+                        <i class="bi bi-house me-2"></i>Back to Home
+                    </a>
+                </div>
+                <div class="col-lg-4 text-end d-none d-lg-block">
+                    <i class="bi bi-calendar-plus icon-hover" style="font-size: 8rem; opacity: 0.2;"></i>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="container py-5">
+        <div class="row justify-content-center">
+            <div class="col-lg-10">
+                <div class="card border-0 shadow-lg">
+                    <div class="card-body p-5">
+                        <form method="post" action="{{ path('event_new') }}" id="eventForm" novalidate>
+                            <!-- Progress Indicator -->
+                            <div class="progress mb-5" style="height: 4px;">
+                                <div class="progress-bar bg-primary" role="progressbar" style="width: 0%" id="formProgress"></div>
+                            </div>
+                            
+                            <!-- Step 1: Basic Information -->
+                            <div class="form-step" id="step1">
+                                <div class="d-flex align-items-center mb-4">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold">1</span>
+                                    </div>
+                                    <h3 class="mb-0">Basic Information</h3>
+                                </div>
+                                
+                                <div class="row">
+                                    <!-- Event Name -->
+                                    <div class="col-12 mb-4">
+                                        <label for="name" class="form-label fw-semibold">
+                                            <i class="bi bi-card-text me-2 text-primary"></i>Event Name <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg" id="name" name="name" 
+                                               value="{{ event.name ?? '' }}" required placeholder="Enter a compelling event name">
+                                        <div class="invalid-feedback">Please provide a valid event name.</div>
+                                    </div>
+
+                                    <!-- Event Type -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="type" class="form-label fw-semibold">
+                                            <i class="bi bi-tag me-2 text-primary"></i>Event Type <span class="text-danger">*</span>
+                                        </label>
+                                        <select class="form-select form-select-lg" id="type" name="type" required>
+                                            <option value="">Choose event type...</option>
+                                            {% for type in types %}
+                                                <option value="{{ type }}" {{ event.type == type ? 'selected' : '' }}>
+                                                    {{ type|title }}
+                                                </option>
+                                            {% endfor %}
+                                        </select>
+                                        <div class="invalid-feedback">Please select an event type.</div>
+                                    </div>
+
+                                    <!-- Capacity -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="capacity" class="form-label fw-semibold">
+                                            <i class="bi bi-people me-2 text-primary"></i>Capacity <span class="text-danger">*</span>
+                                        </label>
+                                        <div class="input-group input-group-lg">
+                                            <input type="number" class="form-control" id="capacity" name="capacity" 
+                                                   value="{{ event.capacity ?? '' }}" min="1" max="10000" required placeholder="100">
+                                            <span class="input-group-text">people</span>
+                                        </div>
+                                        <div class="invalid-feedback">Please enter a valid capacity (1-10000).</div>
+                                    </div>
+
+                                    <!-- Date and Time -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="date" class="form-label fw-semibold">
+                                            <i class="bi bi-calendar3 me-2 text-primary"></i>Event Date <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="date" class="form-control form-control-lg" id="date" name="date" 
+                                               value="{{ event.date ? event.date|date('Y-m-d') : '' }}" required>
+                                        <div class="invalid-feedback">Please select a valid date.</div>
+                                    </div>
+
+                                    <div class="col-md-6 mb-4">
+                                        <label for="startTime" class="form-label fw-semibold">
+                                            <i class="bi bi-clock me-2 text-primary"></i>Start Time <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="time" class="form-control form-control-lg" id="startTime" name="startTime" 
+                                               value="{{ event.startTime ? event.startTime|date('H:i') : '' }}" required>
+                                        <div class="invalid-feedback">Please select a start time.</div>
+                                    </div>
+
+                                    <!-- Description -->
+                                    <div class="col-12 mb-4">
+                                        <label for="description" class="form-label fw-semibold">
+                                            <i class="bi bi-file-text me-2 text-primary"></i>Description <span class="text-danger">*</span>
+                                        </label>
+                                        <textarea class="form-control" id="description" name="description" rows="5" required 
+                                                  placeholder="Describe your event in detail. What makes it special?">{{ event.description ?? '' }}</textarea>
+                                        <div class="form-text">Minimum 50 characters recommended</div>
+                                        <div class="invalid-feedback">Please provide a detailed description.</div>
+                                    </div>
+
+                                    <!-- Image URL -->
+                                    <div class="col-12 mb-4">
+                                        <label for="imageUrl" class="form-label fw-semibold">
+                                            <i class="bi bi-image me-2 text-primary"></i>Event Image
+                                        </label>
+                                        <input type="url" class="form-control form-control-lg" id="imageUrl" name="imageUrl" 
+                                               value="{{ event.imageUrl ?? '' }}" placeholder="https://example.com/image.jpg">
+                                        <div class="form-text">Optional: Add a URL to an attractive image for your event</div>
+                                        <div id="imagePreviewContainer" class="mt-3"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-end">
+                                    <button type="button" class="btn btn-primary btn-lg px-4" onclick="nextStep(2)">
+                                        Next: Location <i class="bi bi-arrow-right ms-2 icon-hover"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 2: Location Details -->
+                            <div class="form-step d-none" id="step2">
+                                <div class="d-flex align-items-center mb-4">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold">2</span>
+                                    </div>
+                                    <h3 class="mb-0">Location Details</h3>
+                                </div>
+                                
+                                <div class="row">
+                                    <!-- Street Address -->
+                                    <div class="col-12 mb-4">
+                                        <label for="addressStreet" class="form-label fw-semibold">
+                                            <i class="bi bi-geo-alt me-2 text-primary"></i>Street Address <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg" id="addressStreet" name="addressStreet" 
+                                               value="{{ event.addressStreet ?? '' }}" required placeholder="123 Main Street">
+                                        <div class="invalid-feedback">Please provide a valid street address.</div>
+                                    </div>
+
+                                    <!-- ZIP Code and City -->
+                                    <div class="col-md-4 mb-4">
+                                        <label for="addressZip" class="form-label fw-semibold">
+                                            <i class="bi bi-mailbox me-2 text-primary"></i>ZIP Code <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg zip-input" id="addressZip" name="addressZip" 
+                                               value="{{ event.addressZip ?? '' }}" required placeholder="12345" inputmode="numeric" pattern="[0-9]*">
+                                        <div class="invalid-feedback">Please provide a valid ZIP code.</div>
+                                    </div>
+
+                                    <div class="col-md-8 mb-4">
+                                        <label for="addressCity" class="form-label fw-semibold">
+                                            <i class="bi bi-building me-2 text-primary"></i>City <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="text" class="form-control form-control-lg" id="addressCity" name="addressCity" 
+                                               value="{{ event.addressCity ?? '' }}" required placeholder="New York">
+                                        <div class="invalid-feedback">Please provide a valid city name.</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between btn-col">
+                                    <button type="button" class="btn btn-outline-secondary btn-lg px-4" onclick="prevStep(1)">
+                                        <i class="bi bi-arrow-left me-2 icon-hover"></i>Previous
+                                    </button>
+                                    <button type="button" class="btn btn-primary btn-lg px-4" onclick="nextStep(3)">
+                                        Next: Contact <i class="bi bi-arrow-right ms-2 icon-hover"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Step 3: Contact Information -->
+                            <div class="form-step d-none" id="step3">
+                                <div class="d-flex align-items-center mb-4">
+                                    <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center me-3" style="width: 40px; height: 40px;">
+                                        <span class="fw-bold">3</span>
+                                    </div>
+                                    <h3 class="mb-0">Contact Information</h3>
+                                </div>
+                                
+                                <div class="row">
+                                    <!-- Contact Email -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="contactEmail" class="form-label fw-semibold">
+                                            <i class="bi bi-envelope me-2 text-primary"></i>Contact Email <span class="text-danger">*</span>
+                                        </label>
+                                        <input type="email" class="form-control form-control-lg" id="contactEmail" name="contactEmail" 
+                                               value="{{ event.contactEmail ?? '' }}" required placeholder="contact@example.com">
+                                        <div class="invalid-feedback">Please provide a valid email address.</div>
+                                    </div>
+
+                                    <!-- Contact Phone -->
+                                    <div class="col-md-6 mb-4">
+                                        <label for="contactPhone" class="form-label fw-semibold">
+                                            <i class="bi bi-telephone me-2 text-primary"></i>Contact Phone
+                                        </label>
+                                        <input type="tel" class="form-control form-control-lg" id="contactPhone" name="contactPhone" 
+                                               value="{{ event.contactPhone ?? '' }}" placeholder="+1 (555) 123-4567">
+                                        <div class="form-text">Optional: Phone number for inquiries</div>
+                                    </div>
+
+                                    <!-- Website URL -->
+                                    <div class="col-12 mb-4">
+                                        <label for="url" class="form-label fw-semibold">
+                                            <i class="bi bi-link-45deg me-2 text-primary"></i>Event Website
+                                        </label>
+                                        <input type="url" class="form-control form-control-lg" id="url" name="url" 
+                                               value="{{ event.url ?? '' }}" placeholder="https://example.com">
+                                        <div class="form-text">Optional: Link to the official event website or registration page</div>
+                                    </div>
+                                </div>
+                                
+                                <div class="d-flex justify-content-between btn-col">
+                                    <button type="button" class="btn btn-outline-secondary btn-lg px-4" onclick="prevStep(2)">
+                                        <i class="bi bi-arrow-left me-2 icon-hover"></i>Previous
+                                    </button>
+                                    <button type="submit" class="btn btn-success btn-lg px-4">
+                                        <i class="bi bi-check-circle me-2 icon-hover"></i>Create Event
+                                    </button>
+                                </div>
+                            </div>
+
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block stylesheets %}
+    <style>
+        /* Remove body padding since navbar is hidden */
+        body {
+            padding-top: 0 !important;
+        }
+        
+        /* CSS Variables */
+        :root {
+            --primary-color: #6366f1;
+            --secondary-color: #8b5cf6;
+            --accent-color: #ec4899;
+            --success-color: #10b981;
+            --dark-color: #1e293b;
+            --light-bg: #f8fafc;
+        }
+        
+        /* Enhanced Form Animations */
+        .form-step {
+            animation: slideInRight 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+        }
+        
+        .form-step.slide-out {
+            animation: slideOutLeft 0.3s ease-in;
+        }
+        
+        @keyframes slideInRight {
+            from { 
+                opacity: 0; 
+                transform: translateX(50px) scale(0.95); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateX(0) scale(1); 
+            }
+        }
+        
+        @keyframes slideOutLeft {
+            from { 
+                opacity: 1; 
+                transform: translateX(0) scale(1); 
+            }
+            to { 
+                opacity: 0; 
+                transform: translateX(-50px) scale(0.95); 
+            }
+        }
+        
+        /* Enhanced Progress Bar */
+        .progress {
+            background: linear-gradient(90deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 10px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-bar {
+            background: linear-gradient(90deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            transition: width 0.6s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        /* Step Indicators */
+        .step-indicator {
+            position: relative;
+            transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            z-index: 10;
+            background: #6c757d !important;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .step-indicator.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color)) !important;
+            color: white !important;
+            transform: scale(1.15);
+            box-shadow: 0 8px 25px rgba(99, 102, 241, 0.4);
+            border-color: white;
+        }
+        
+        .step-indicator.completed {
+            background: linear-gradient(135deg, var(--success-color), #059669) !important;
+            color: white !important;
+            animation: completePulse 0.6s ease-in-out;
+            border-color: white;
+        }
+        
+        .step-indicator.completed .fw-bold {
+            display: none;
+        }
+        
+        .step-indicator.completed::after {
+            content: '✓';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-weight: bold;
+            font-size: 18px;
+        }
+        
+        @keyframes completePulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1.15); }
+        }
+        
+        /* Step Indicator Container */
+        .d-flex.justify-content-between.align-items-center {
+            position: relative;
+            z-index: 5;
+        }
+        
+        .flex-grow-1 {
+            height: 3px !important;
+            background: #e9ecef !important;
+            border-radius: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .flex-grow-1.completed {
+            background: linear-gradient(90deg, var(--success-color), #059669) !important;
+        }
+        
+        /* Enhanced Form Controls */
+        .form-control, .form-select {
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border: 2px solid #e9ecef;
+            border-radius: 12px;
+            position: relative;
+        }
+        
+        .form-control:focus, .form-select:focus {
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 0.2rem rgba(74, 144, 226, 0.15), 0 8px 25px rgba(74, 144, 226, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-control.is-valid {
+            border-color: var(--success-color);
+            background-image: none;
+            animation: validPulse 0.6s ease-in-out;
+        }
+        
+        .form-control.is-invalid {
+            border-color: var(--danger-color);
+            background-image: none;
+            animation: shake 0.5s ease-in-out;
+        }
+        
+        @keyframes validPulse {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        /* Enhanced Labels */
+        .form-label {
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .form-label i {
+            transition: all 0.3s ease;
+        }
+        
+        .form-control:focus + .form-label i,
+        .form-select:focus + .form-label i {
+            transform: scale(1.2) rotate(5deg);
+            color: var(--primary-color);
+        }
+        
+        /* Enhanced Buttons */
+        .btn {
+            transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+            border-radius: 12px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transition: left 0.5s;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        .btn:active {
+            transform: translateY(-1px) scale(0.98);
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--success-color), #28a745);
+            border: none;
+        }
+        
+        .btn-outline-secondary {
+            border: 2px solid #6c757d;
+            color: #6c757d;
+            background: transparent;
+        }
+        
+        .btn-outline-secondary:hover {
+            background: #6c757d;
+            color: white;
+        }
+        
+        /* Card Enhancements */
+        .card {
+            border-radius: 20px;
+            transition: all 0.3s ease;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+        
+        /* Image Preview Enhancements */
+        #imagePreviewContainer img {
+            transition: all 0.3s ease;
+            border-radius: 12px;
+        }
+        
+        #imagePreviewContainer img:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        
+        /* Loading States */
+        .btn-loading {
+            position: relative;
+            color: transparent;
+        }
+        
+        .btn-loading::after {
+            content: '';
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            top: 50%;
+            left: 50%;
+            margin-left: -10px;
+            margin-top: -10px;
+            border: 2px solid transparent;
+            border-top-color: currentColor;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* Hero Section Enhancements */
+        .bg-gradient-primary {
+            background: linear-gradient(135deg, var(--primary-color) 0%, var(--secondary-color) 100%);
+            position: relative;
+            overflow: hidden;
+            min-height: 200px;
+        }
+        
+        /* Icon Enhancements */
+        .bi {
+            display: inline-block;
+            vertical-align: middle;
+        }
+        
+        .icon-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .icon-hover:hover {
+            transform: scale(1.1) rotate(5deg);
+        }
+        
+        .bg-gradient-primary::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="50" cy="50" r="1" fill="%23ffffff" opacity="0.1"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>') repeat;
+            opacity: 0.3;
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+
+            .btn-col {
+                flex-direction: column;
+                gap: 1rem;
+            }
+
+            .form-step {
+                animation: fadeIn 0.3s ease-in-out;
+            }
+            
+            .btn:hover {
+                transform: none;
+            }
+            
+            .card:hover {
+                transform: none;
+            }
+        }
+        
+        /* Accessibility */
+        @media (prefers-reduced-motion: reduce) {
+            .form-step,
+            .progress-bar,
+            .btn,
+            .form-control,
+            .card {
+                animation: none;
+                transition: none;
+            }
+            
+            .btn:hover,
+            .card:hover,
+            .form-control:focus {
+                transform: none;
+            }
+        }
+    </style>
+{% endblock %}
+
+{% block javascripts %}
+    <script>
+        let currentStep = 1;
+        const totalSteps = 3;
+        let isTransitioning = false;
+        
+        // Initialize form
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeForm();
+            showStep(1);
+            updateProgress();
+            setupEnhancedInteractions();
+        });
+        
+        function initializeForm() {
+            // Add step indicators to progress section
+            const progressContainer = document.querySelector('.progress').parentElement;
+            const stepIndicators = document.createElement('div');
+            stepIndicators.className = 'd-flex justify-content-between align-items-center mb-3';
+            stepIndicators.innerHTML = `
+                <div class="step-indicator bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" data-step="1">
+                    <span class="fw-bold">1</span>
+                </div>
+                <div class="flex-grow-1 mx-3" style="height: 2px; background: #e9ecef;"></div>
+                <div class="step-indicator bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" data-step="2">
+                    <span class="fw-bold">2</span>
+                </div>
+                <div class="flex-grow-1 mx-3" style="height: 2px; background: #e9ecef;"></div>
+                <div class="step-indicator bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center" style="width: 40px; height: 40px;" data-step="3">
+                    <span class="fw-bold">3</span>
+                </div>
+            `;
+            progressContainer.insertBefore(stepIndicators, progressContainer.firstChild);
+        }
+        
+        function showStep(step) {
+            if (isTransitioning) return;
+            isTransitioning = true;
+            
+            const currentStepEl = document.getElementById(`step${currentStep}`);
+            const nextStepEl = document.getElementById(`step${step}`);
+            
+            // Add slide-out animation to current step
+            if (currentStepEl && currentStep !== step) {
+                currentStepEl.classList.add('slide-out');
+                
+                setTimeout(() => {
+                    currentStepEl.classList.add('d-none');
+                    currentStepEl.classList.remove('slide-out');
+                    
+                    // Show next step
+                    nextStepEl.classList.remove('d-none');
+                    
+                    setTimeout(() => {
+                        isTransitioning = false;
+                    }, 100);
+                }, 300);
+            } else {
+                nextStepEl.classList.remove('d-none');
+                isTransitioning = false;
+            }
+            
+            currentStep = step;
+            updateProgress();
+            updateStepIndicators();
+            
+            // Focus first input in new step
+            setTimeout(() => {
+                const firstInput = nextStepEl.querySelector('input, select, textarea');
+                if (firstInput) {
+                    firstInput.focus();
+                }
+            }, 400);
+        }
+        
+        function nextStep(step) {
+            if (validateCurrentStep()) {
+                // Add success animation to current step indicator
+                const currentIndicator = document.querySelector(`[data-step="${currentStep}"]`);
+                currentIndicator.classList.add('completed');
+                
+                setTimeout(() => {
+                    showStep(step);
+                }, 200);
+            } else {
+                // Shake the form if validation fails
+                const currentStepEl = document.getElementById(`step${currentStep}`);
+                currentStepEl.style.animation = 'shake 0.5s ease-in-out';
+                setTimeout(() => {
+                    currentStepEl.style.animation = '';
+                }, 500);
+            }
+        }
+        
+        function prevStep(step) {
+            showStep(step);
+        }
+        
+        function updateProgress() {
+            const progressBar = document.getElementById('formProgress');
+            const progressPercentage = (currentStep / totalSteps) * 100;
+            progressBar.style.width = progressPercentage + '%';
+        }
+        
+        function updateStepIndicators() {
+            document.querySelectorAll('.step-indicator').forEach((indicator, index) => {
+                const stepNumber = index + 1;
+                indicator.classList.remove('active', 'completed');
+                
+                if (stepNumber === currentStep) {
+                    indicator.classList.add('active');
+                } else if (stepNumber < currentStep) {
+                    indicator.classList.add('completed');
+                }
+            });
+        }
+        
+        function validateCurrentStep() {
+            const currentStepEl = document.getElementById(`step${currentStep}`);
+            const requiredFields = currentStepEl.querySelectorAll('input[required], select[required], textarea[required]');
+            let isValid = true;
+            
+            requiredFields.forEach(field => {
+                if (!field.value.trim()) {
+                    field.classList.add('is-invalid');
+                    field.classList.remove('is-valid');
+                    isValid = false;
+                    
+                    // Add shake animation to invalid field
+                    field.style.animation = 'shake 0.5s ease-in-out';
+                    setTimeout(() => {
+                        field.style.animation = '';
+                    }, 500);
+                } else {
+                    field.classList.remove('is-invalid');
+                    field.classList.add('is-valid');
+                }
+            });
+            
+            return isValid;
+        }
+        
+        function setupEnhancedInteractions() {
+            // Enhanced image preview with loading state
+            const imageUrlInput = document.getElementById('imageUrl');
+            const container = document.getElementById('imagePreviewContainer');
+            
+            imageUrlInput.addEventListener('input', function() {
+                const url = this.value.trim();
+                
+                if (url) {
+                    container.innerHTML = '<div class="text-center p-3"><div class="spinner-border text-primary" role="status"></div><p class="mt-2 mb-0">Loading preview...</p></div>';
+                    
+                    const img = new Image();
+                    img.onload = function() {
+                        container.innerHTML = `
+                            <div class="position-relative d-inline-block">
+                                <img src="${url}" alt="Preview" class="img-fluid rounded shadow-sm" style="max-height: 200px;">
+                                <div class="position-absolute top-0 end-0 m-2">
+                                    <span class="badge bg-success"><i class="bi bi-check-circle"></i> Valid</span>
+                                </div>
+                            </div>
+                        `;
+                    };
+                    img.onerror = function() {
+                        container.innerHTML = `
+                            <div class="alert alert-warning d-flex align-items-center" role="alert">
+                                <i class="bi bi-exclamation-triangle me-2"></i>
+                                Unable to load image. Please check the URL.
+                            </div>
+                        `;
+                    };
+                    img.src = url;
+                } else {
+                    container.innerHTML = '';
+                }
+            });
+            
+            // Enhanced real-time validation with animations
+            document.querySelectorAll('input, select, textarea').forEach(field => {
+                // Focus animations
+                field.addEventListener('focus', function() {
+                    this.parentElement.classList.add('field-focused');
+                });
+                
+                field.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('field-focused');
+                    
+                    if (this.hasAttribute('required')) {
+                        if (!this.value.trim()) {
+                            this.classList.add('is-invalid');
+                            this.classList.remove('is-valid');
+                        } else {
+                            this.classList.remove('is-invalid');
+                            this.classList.add('is-valid');
+                        }
+                    }
+                });
+                
+                // Real-time character count for description
+                if (field.id === 'description') {
+                    const charCount = document.createElement('div');
+                    charCount.className = 'form-text text-end';
+                    charCount.id = 'charCount';
+                    field.parentElement.appendChild(charCount);
+                    
+                    field.addEventListener('input', function() {
+                        const count = this.value.length;
+                        charCount.textContent = `${count} characters`;
+                        charCount.className = count < 50 ? 'form-text text-end text-warning' : 'form-text text-end text-success';
+                    });
+                }
+            });
+            
+            // Enhanced button interactions
+            document.querySelectorAll('.btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    // Ripple effect
+                    const ripple = document.createElement('span');
+                    const rect = this.getBoundingClientRect();
+                    const size = Math.max(rect.width, rect.height);
+                    const x = e.clientX - rect.left - size / 2;
+                    const y = e.clientY - rect.top - size / 2;
+                    
+                    ripple.style.cssText = `
+                        position: absolute;
+                        width: ${size}px;
+                        height: ${size}px;
+                        left: ${x}px;
+                        top: ${y}px;
+                        background: rgba(255, 255, 255, 0.3);
+                        border-radius: 50%;
+                        transform: scale(0);
+                        animation: ripple 0.6s linear;
+                        pointer-events: none;
+                    `;
+                    
+                    this.appendChild(ripple);
+                    
+                    setTimeout(() => {
+                        ripple.remove();
+                    }, 600);
+                });
+            });
+        }
+        
+        // Enhanced form submission with detailed loading states
+        document.querySelector('form').addEventListener('submit', function(e) {
+            if (!validateCurrentStep()) {
+                e.preventDefault();
+                return;
+            }
+            
+            const submitBtn = document.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            
+            // Add loading class and update text
+            submitBtn.classList.add('btn-loading');
+            submitBtn.innerHTML = '<i class="bi bi-hourglass-split me-2"></i>Creating Event...';
+            submitBtn.disabled = true;
+            
+            // Simulate progress updates (remove in production)
+            let progress = 0;
+            const progressInterval = setInterval(() => {
+                progress += 10;
+                if (progress <= 100) {
+                    submitBtn.innerHTML = `<i class="bi bi-hourglass-split me-2"></i>Creating Event... ${progress}%`;
+                } else {
+                    clearInterval(progressInterval);
+                }
+            }, 200);
+        });
+        
+        // Keyboard navigation
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Enter' && e.target.tagName !== 'TEXTAREA') {
+                e.preventDefault();
+                const nextBtn = document.querySelector(`#step${currentStep} .btn-primary`);
+                if (nextBtn) {
+                    nextBtn.click();
+                }
+            }
+        });
+        
+        // Add ripple animation CSS
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes ripple {
+                to {
+                    transform: scale(4);
+                    opacity: 0;
+                }
+            }
+            
+            .field-focused .form-label {
+                color: var(--primary-color);
+                transform: translateY(-2px);
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+{% endblock %}
